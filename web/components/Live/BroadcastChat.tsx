@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import type { ChatMessage } from '@/lib/live/chat';
+import { formatChatTimestamp } from '@/lib/live/chat-time';
 
 const nicknameColors = [
   'text-emerald-700 dark:text-emerald-400',
@@ -48,6 +49,7 @@ export default function BroadcastChat({
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const list = useRef<HTMLDivElement>(null);
   const nicknameId = useId();
   const follow = useRef(true);
@@ -61,6 +63,10 @@ export default function BroadcastChat({
     } catch {
       /* Chat also works when storage is disabled. */
     }
+  }, []);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
     if (follow.current && list.current) list.current.scrollTop = list.current.scrollHeight;
@@ -108,11 +114,7 @@ export default function BroadcastChat({
                   className="shrink-0 font-mono text-[10px] text-muted-foreground"
                   dateTime={new Date(message.sentAt).toISOString()}
                 >
-                  {new Date(message.sentAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hourCycle: 'h23',
-                  })}
+                  {formatChatTimestamp(message.sentAt, now)}
                 </time>
               </div>
               <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{message.text}</p>
